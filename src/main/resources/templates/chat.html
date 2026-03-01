@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chat IA - Stravastats</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --orange:   #FC4C02;
+      --orange-d: #c73a01;
+      --orange-l: #ff7043;
+      --bg:       #0d0d0d;
+      --surface:  #181818;
+      --surface2: #222;
+      --text:     #ffffff;
+      --muted:    #a7a7a7;
+      --radius:   12px;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-d) 100%);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 4px 30px rgba(252,76,2,.4);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    header img.avatar {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.6);
+      object-fit: cover;
+    }
+    .avatar-ph {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    header h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -.3px; }
+    .logo { font-size: 1.5rem; font-weight: 900; letter-spacing: -1px; }
+    .logo span { opacity: .7; font-weight: 400; }
+
+    /* ── Page layout ───────────────────────── */
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 20px 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+    .back-btn {
+      display: inline-block;
+      color: var(--orange);
+      text-decoration: none;
+      font-size: .85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .back-btn:hover { text-decoration: underline; }
+    .page-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .page-subtitle {
+      color: var(--muted);
+      font-size: .85rem;
+      margin-bottom: 24px;
+    }
+
+    /* ── Chat container ────────────────────── */
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 300px;
+      max-height: calc(100vh - 340px);
+    }
+
+    /* ── Messages ──────────────────────────── */
+    .msg {
+      max-width: 85%;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      font-size: .92rem;
+      line-height: 1.7;
+      word-break: break-word;
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: var(--orange);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-ai {
+      align-self: flex-start;
+      background: var(--surface);
+      color: #ddd;
+      border: 1px solid #333;
+      border-bottom-left-radius: 4px;
+    }
+    .msg-ai strong { color: #fff; }
+    .msg-ai em { color: var(--orange-l); }
+
+    .msg-typing {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid #333;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      color: var(--muted);
+      font-size: .85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .typing-dots span {
+      display: inline-block;
+      width: 6px; height: 6px;
+      background: var(--orange);
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: .2s; }
+    .typing-dots span:nth-child(3) { animation-delay: .4s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    /* ── Welcome card ──────────────────────── */
+    .welcome-card {
+      background: linear-gradient(135deg, #1a0f00 0%, #150c00 100%);
+      border: 1px solid var(--orange-d);
+      border-radius: var(--radius);
+      padding: 28px;
+      text-align: center;
+      margin: auto 0;
+    }
+    .welcome-card .icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .welcome-card h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--orange);
+      margin-bottom: 10px;
+    }
+    .welcome-card p { color: var(--muted); font-size: .88rem; line-height: 1.6; margin-bottom: 16px; }
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .suggestion-chip {
+      background: var(--surface2);
+      border: 1px solid #333;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 50px;
+      font-size: .8rem;
+      cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+    }
+    .suggestion-chip:hover {
+      border-color: var(--orange);
+      background: rgba(252,76,2,.12);
+      color: var(--orange);
+    }
+
+    /* ── Input area ────────────────────────── */
+    .chat-input-area {
+      padding: 16px 0 24px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      position: sticky;
+      bottom: 0;
+      background: var(--bg);
+    }
+    .chat-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1.5px solid #333;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      color: var(--text);
+      font-size: .92rem;
+      font-family: inherit;
+      resize: none;
+      min-height: 50px;
+      max-height: 120px;
+      transition: border-color .2s;
+      outline: none;
+    }
+    .chat-input:focus { border-color: var(--orange); }
+    .chat-input::placeholder { color: #555; }
+    .chat-send {
+      background: var(--orange);
+      border: none;
+      color: #fff;
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius);
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s;
+      flex-shrink: 0;
+    }
+    .chat-send:hover { background: var(--orange-d); }
+    .chat-send:disabled { opacity: .5; cursor: not-allowed; }
+
+    footer { text-align: center; padding: 12px; color: #444; font-size: .72rem; }
+    footer a { color: var(--orange); text-decoration: none; }
+
+    @media (max-width: 600px) {
+      header { padding: 16px 20px; }
+      .msg { max-width: 92%; }
+      .chat-messages { max-height: calc(100vh - 310px); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="header-left">
+    <img class="avatar" th:if="${avatarUrl != ''}" th:src="${avatarUrl}" alt="avatar"/>
+    <div class="avatar-ph" th:unless="${avatarUrl != ''}">&#127939;</div>
+    <div><h1 th:text="${userName}">Atleta</h1></div>
+  </div>
+  <div class="logo">Strava<span>stats</span></div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <a href="/profile" style="color:#fff;font-size:.82rem;font-weight:700;background:rgba(0,0,0,.25);padding:8px 14px;border-radius:8px;text-decoration:none;">&#9881;&#65039; Mi Perfil</a>
+    <form method="post" action="/logout" style="margin:0;">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <button type="submit" style="color:#fff;font-size:.82rem;font-weight:700;background:rgba(0,0,0,.35);padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;">&#128275; Salir</button>
+    </form>
+  </div>
+</header>
+
+<div class="page">
+  <a href="/" class="back-btn">&#8592; Dashboard</a>
+  <div class="page-title">&#129302; Chat con Gemini</div>
+  <div class="page-subtitle">Pregunta lo que quieras — Gemini usará tu perfil (peso, edad, altura…) y tus datos de actividades para responder.</div>
+
+  <div class="chat-container">
+    <div class="chat-messages" id="chatMessages">
+      <!-- Welcome card (se oculta con el primer mensaje) -->
+      <div class="welcome-card" id="welcomeCard">
+        <div class="icon">&#10024;&#127939;</div>
+        <h2>Tu asistente deportivo personal</h2>
+        <p>Gemini conoce tus actividades recientes, estadísticas, peso, edad y objetivos.<br/>
+           Pregúntale cualquier cosa sobre entrenamiento, nutrición, descanso, planes…</p>
+        <div class="suggestions">
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">&#127828; ¿Qué debería comer hoy?</button>
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">&#128170; Dame un plan de entreno semanal</button>
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">&#128200; ¿Cómo va mi progresión?</button>
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">&#129504; ¿Estoy sobreentrenando?</button>
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">&#127939; ¿Qué ritmo objetivo para 10K?</button>
+          <button class="suggestion-chip" onclick="sendSuggestion(this)">&#128164; ¿Cuánto descanso necesito?</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <textarea class="chat-input" id="chatInput"
+                placeholder="Escribe tu pregunta…"
+                rows="1"
+                onkeydown="handleKey(event)"></textarea>
+      <button class="chat-send" id="chatSend" onclick="sendMessage()" title="Enviar">&#10148;</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Stravastats &mdash; Chat IA por <a href="https://deepmind.google/technologies/gemini/" target="_blank">Gemini</a>
+</footer>
+
+<script th:inline="javascript">
+  const csrfToken = /*[[${_csrf.token}]]*/ '';
+  const csrfHeader = /*[[${_csrf.headerName}]]*/ 'X-CSRF-TOKEN';
+</script>
+<script>
+  const messagesEl = document.getElementById('chatMessages');
+  const inputEl    = document.getElementById('chatInput');
+  const sendBtn    = document.getElementById('chatSend');
+  const welcomeEl  = document.getElementById('welcomeCard');
+  let sending = false;
+
+  // Auto-resize textarea
+  inputEl.addEventListener('input', () => {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + 'px';
+  });
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function sendSuggestion(btn) {
+    inputEl.value = btn.textContent.trim();
+    sendMessage();
+  }
+
+  function scrollToBottom() {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function addMessage(text, type) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + (type === 'user' ? 'msg-user' : 'msg-ai');
+    if (type === 'user') {
+      div.textContent = text;
+    } else {
+      div.innerHTML = text;
+    }
+    messagesEl.appendChild(div);
+    scrollToBottom();
+  }
+
+  function showTyping() {
+    const div = document.createElement('div');
+    div.className = 'msg-typing';
+    div.id = 'typingIndicator';
+    div.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div> Gemini está pensando…';
+    messagesEl.appendChild(div);
+    scrollToBottom();
+  }
+
+  function hideTyping() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+  }
+
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text || sending) return;
+
+    // Ocultar welcome
+    if (welcomeEl) welcomeEl.style.display = 'none';
+
+    sending = true;
+    sendBtn.disabled = true;
+    inputEl.value = '';
+    inputEl.style.height = 'auto';
+
+    addMessage(text, 'user');
+    showTyping();
+
+    try {
+      const resp = await fetch('/chat/ask', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          [csrfHeader]: csrfToken
+        },
+        body: 'prompt=' + encodeURIComponent(text)
+      });
+      const html = await resp.text();
+      hideTyping();
+      addMessage(html, 'ai');
+    } catch (err) {
+      hideTyping();
+      addMessage('<em>&#9888; Error al conectar con Gemini. Inténtalo de nuevo.</em>', 'ai');
+    } finally {
+      sending = false;
+      sendBtn.disabled = false;
+      inputEl.focus();
+    }
+  }
+
+  // Focus input on load
+  inputEl.focus();
+</script>
+
+</body>
+</html>

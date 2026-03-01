@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calendario - Stravastats</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --orange: #FC4C02; --orange-d: #c73a01; --bg: #0d0d0d;
+      --surface: #181818; --surface2: #222; --text: #ffffff;
+      --muted: #a7a7a7; --radius: 12px;
+    }
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-d) 100%);
+      padding: 16px 32px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10; box-shadow: 0 4px 30px rgba(252,76,2,.4);
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    header img.avatar { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); object-fit: cover; }
+    .avatar-ph { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    header h1 { font-size: 1.1rem; font-weight: 800; }
+    .logo { font-size: 1.4rem; font-weight: 900; letter-spacing: -1px; }
+    .logo span { opacity: .7; font-weight: 400; }
+    .page { max-width: 960px; margin: 0 auto; padding: 32px 20px 60px; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 12px; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--orange); text-decoration: none; font-size: .85rem;
+      font-weight: 600; background: var(--surface); border-radius: 8px; padding: 8px 14px;
+      transition: background .15s;
+    }
+    .back-btn:hover { background: var(--surface2); }
+    .page-title { font-size: 1.4rem; font-weight: 800; }
+    .day-block {
+      background: var(--surface);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      overflow: hidden;
+      border-left: 4px solid var(--orange);
+    }
+    .day-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; cursor: pointer; user-select: none;
+      transition: background .15s; gap: 12px; flex-wrap: wrap;
+    }
+    .day-header:hover { background: var(--surface2); }
+    .day-date { font-size: 1rem; font-weight: 800; color: var(--text); }
+    .day-summary { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .day-badge {
+      background: var(--orange); color: #fff; font-size: .68rem;
+      font-weight: 700; padding: 2px 8px; border-radius: 20px;
+    }
+    .day-stat { font-size: .8rem; color: var(--muted); }
+    .day-stat strong { color: var(--text); }
+    .chevron { color: var(--orange); font-size: 1rem; transition: transform .2s; flex-shrink: 0; }
+    .day-block.open .chevron { transform: rotate(180deg); }
+    .day-body { display: none; border-top: 1px solid #1e1e1e; }
+    .day-block.open .day-body { display: block; }
+    .act-list { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .act-row {
+      display: grid; grid-template-columns: 36px 1fr auto;
+      align-items: center; gap: 12px;
+      background: var(--bg); border-radius: 8px; padding: 10px 14px;
+      text-decoration: none; color: inherit;
+      transition: background .15s;
+    }
+    .act-row:hover { background: var(--surface2); }
+    .act-icon { font-size: 1.4rem; text-align: center; }
+    .act-info-name { font-size: .88rem; font-weight: 600; }
+    .act-info-meta { font-size: .72rem; color: var(--muted); margin-top: 2px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .act-right { text-align: right; }
+    .act-dist { font-size: 1rem; font-weight: 700; color: var(--orange); }
+    .act-pace { font-size: .7rem; color: var(--muted); margin-top: 2px; }
+    .day-totals {
+      display: flex; gap: 20px; flex-wrap: wrap;
+      padding: 12px 20px; background: #111; font-size: .78rem; color: var(--muted);
+      border-top: 1px solid #1e1e1e;
+    }
+    .day-totals strong { color: var(--orange); }
+    .ai-day {
+      margin: 0; padding: 18px 20px;
+      background: linear-gradient(135deg, #1a0f00, #150c00);
+      border-top: 1px solid var(--orange-d); position: relative; overflow: hidden;
+    }
+    .ai-day::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--orange), #ff9e5e, var(--orange));
+      background-size: 200%; animation: shimmer 2.5s linear infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 200% center; } 100% { background-position: -200% center; } }
+    .ai-day-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .ai-badge { background: var(--orange); color: #fff; font-size: .6rem; font-weight: 800; padding: 2px 8px; border-radius: 20px; letter-spacing: 1px; text-transform: uppercase; }
+    .ai-day-title { font-size: .75rem; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: 1.5px; }
+    .ai-day-body { font-size: .85rem; line-height: 1.75; color: #ddd; }
+    .ai-day-body strong { color: #fff; }
+    .ai-prompt-form { margin-top: 16px; border-top: 1px solid rgba(252,76,2,.2); padding-top: 14px; }
+    .ai-prompt-label { font-size: .68rem; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 7px; display: block; }
+    .ai-prompt-row { display: flex; gap: 8px; }
+    .ai-prompt-input {
+      flex: 1; background: rgba(0,0,0,.4); border: 1px solid rgba(252,76,2,.4);
+      border-radius: 8px; color: #fff; font-size: .82rem; padding: 8px 12px;
+      outline: none; font-family: inherit; transition: border-color .15s;
+    }
+    .ai-prompt-input:focus { border-color: var(--orange); }
+    .ai-prompt-input::placeholder { color: #555; }
+    .ai-prompt-btn {
+      background: var(--orange); color: #fff; border: none; border-radius: 8px;
+      padding: 8px 14px; font-size: .8rem; font-weight: 700; cursor: pointer;
+      white-space: nowrap; transition: background .15s; font-family: inherit;
+    }
+    .ai-prompt-btn:hover { background: var(--orange-d); }
+    .ai-prompt-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .ai-prompt-response { margin-top: 12px; font-size: .84rem; line-height: 1.75; color: #ddd; display: none; }
+    .ai-prompt-response strong { color: #fff; }
+    .ai-prompt-spinner { display: none; font-size: .78rem; color: var(--muted); margin-top: 10px; }
+    footer { text-align: center; padding: 20px; color: #444; font-size: .75rem; }
+    footer a { color: var(--orange); text-decoration: none; }
+    @media (max-width: 600px) { header { padding: 14px 16px; } .day-header { padding: 14px 16px; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <img class="avatar" th:if="${avatarUrl != ''}" th:src="${avatarUrl}" alt="avatar"/>
+    <div class="avatar-ph" th:unless="${avatarUrl != ''}">&#127939;</div>
+    <div><h1 th:text="${userName}">Atleta</h1></div>
+  </div>
+  <div class="logo">Strava<span>stats</span></div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <a href="/chat" style="color:#fff;font-size:.82rem;font-weight:700;background:rgba(0,0,0,.25);padding:8px 14px;border-radius:8px;text-decoration:none;">&#129302; Chat IA</a>
+    <a href="/profile" style="color:#fff;font-size:.82rem;font-weight:700;background:rgba(0,0,0,.25);padding:8px 14px;border-radius:8px;text-decoration:none;">&#9881;&#65039; Mi Perfil</a>
+    <form method="post" action="/logout" style="margin:0;">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <button type="submit" style="color:#fff;font-size:.82rem;font-weight:700;background:rgba(0,0,0,.35);padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;">&#128275; Salir</button>
+    </form>
+  </div>
+</header>
+<div class="page">
+  <div class="top-bar">
+    <a href="/" class="back-btn">&#8592; Dashboard</a>
+    <div class="page-title">&#128197; Calendario de actividades</div>
+  </div>
+  <div th:if="${days.isEmpty()}" style="color:var(--muted); text-align:center; margin-top:60px;">
+    No hay actividades recientes. &#127939;
+  </div>
+  <div th:each="day, iter : ${days}" class="day-block" th:id="'day-' + ${iter.index}">
+    <div class="day-header" th:onclick="'toggleDay(' + ${iter.index} + ')'">
+      <div>
+        <div class="day-date" th:text="${day.get('date')}">2025-01-01</div>
+        <div class="day-summary" style="margin-top:6px;">
+          <span class="day-badge" th:text="${day.get('actCount')} + ' actividad' + (${day.get('actCount')} > 1 ? 'es' : '')">1 actividad</span>
+          <span class="day-stat"><strong th:text="${day.get('totalDist')} + ' km'">0 km</strong> totales</span>
+          <span class="day-stat"><strong th:text="${day.get('totalTime')}">0:00</strong> movimiento</span>
+          <span class="day-stat" th:if="${!day.get('totalElev').equals('0')}"><strong th:text="${day.get('totalElev')} + ' m'">0 m</strong> desnivel</span>
+        </div>
+      </div>
+      <div class="chevron">&#9660;</div>
+    </div>
+    <div class="day-body">
+      <!-- Lista de actividades del dia -->
+      <div class="act-list">
+        <a th:each="act : ${day.get('activities')}"
+           th:href="'/activity/' + ${act.get('id')}"
+           class="act-row">
+          <div class="act-icon" th:text="${act.get('sportEmoji')}">&#127939;</div>
+          <div>
+            <div class="act-info-name" th:text="${act.get('name')}">Actividad</div>
+            <div class="act-info-meta">
+              <span th:text="${act.get('sport')}">Sport</span>
+              <span th:text="'&#9201; ' + ${act.get('timeFmt')}">0:00</span>
+              <span th:text="'&#9968; ' + ${act.get('elevFmt')}">0 m</span>
+              <span th:if="${!act.get('avgHr').toString().isEmpty()}"
+                    th:text="'&#10084; ' + ${act.get('avgHr')} + ' ppm'"></span>
+            </div>
+          </div>
+          <div class="act-right">
+            <div class="act-dist" th:text="${act.get('distanceKm')} + ' km'">0 km</div>
+            <div class="act-pace" th:if="${!act.get('paceFmt').toString().isEmpty()}"
+                 th:text="${act.get('paceFmt')}"></div>
+          </div>
+        </a>
+      </div>
+      <!-- Totales del dia -->
+      <div class="day-totals">
+        <span>Total: <strong th:text="${day.get('totalDist')} + ' km'">0</strong></span>
+        <span>Tiempo: <strong th:text="${day.get('totalTime')}">0</strong></span>
+        <span th:if="${!day.get('totalElev').equals('0')}">Desnivel: <strong th:text="${day.get('totalElev')} + ' m'">0</strong></span>
+      </div>
+      <!-- Analisis IA del dia -->
+      <div class="ai-day">
+        <div class="ai-day-header">
+          <span class="ai-badge">&#10024; IA</span>
+          <span class="ai-day-title">Analisis del dia</span>
+        </div>
+        <div class="ai-day-body" th:utext="${day.get('aiAnalysis')}">Cargando analisis...</div>
+        <!-- Prompt personalizado -->
+        <div class="ai-prompt-form">
+          <span class="ai-prompt-label">&#128172; Pregunta a Gemini sobre este dia</span>
+          <div class="ai-prompt-row">
+            <input type="text" th:id="'promptInput_' + ${iter.index}" class="ai-prompt-input"
+                   placeholder="Ej: &#191;Me estoy sobreentrenando?" maxlength="300"/>
+            <button class="ai-prompt-btn"
+                    th:onclick="'askDayPrompt(' + ${iter.index} + ', \'' + ${day.get('date')} + '\')'">
+              Preguntar
+            </button>
+          </div>
+          <div class="ai-prompt-spinner" th:id="'promptSpinner_' + ${iter.index}">&#8987; Gemini esta pensando...</div>
+          <div class="ai-prompt-response" th:id="'promptResponse_' + ${iter.index}"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  function toggleDay(idx) {
+    const block = document.getElementById('day-' + idx);
+    block.classList.toggle('open');
+  }
+  // Abrir el primer dia por defecto
+  const first = document.querySelector('.day-block');
+  if (first) first.classList.add('open');
+
+  function getCsrfToken() {
+    const match = document.cookie.split(';')
+      .map(c => c.trim())
+      .find(c => c.startsWith('XSRF-TOKEN='));
+    return match ? decodeURIComponent(match.split('=')[1]) : '';
+  }
+
+  function askDayPrompt(idx, dayKey) {
+    const input   = document.getElementById('promptInput_' + idx);
+    const btn     = input.parentElement.querySelector('.ai-prompt-btn');
+    const spinner = document.getElementById('promptSpinner_' + idx);
+    const resp    = document.getElementById('promptResponse_' + idx);
+    const prompt  = input.value.trim();
+    if (!prompt) { input.focus(); return; }
+
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    resp.style.display = 'none';
+    resp.innerHTML = '';
+
+    const formData = new FormData();
+    formData.append('dayKey', dayKey);
+    formData.append('prompt', prompt);
+
+    fetch('/calendar/ask', {
+      method: 'POST',
+      headers: { 'X-XSRF-TOKEN': getCsrfToken() },
+      body: formData
+    })
+    .then(r => r.text())
+    .then(html => {
+      resp.innerHTML = html;
+      resp.style.display = 'block';
+    })
+    .catch(() => {
+      resp.innerHTML = '<em>&#9888;&#65039; Error al contactar con Gemini.</em>';
+      resp.style.display = 'block';
+    })
+    .finally(() => {
+      btn.disabled = false;
+      spinner.style.display = 'none';
+    });
+  }
+
+  // Permitir Enter en los inputs del calendario
+  document.querySelectorAll('.ai-prompt-input').forEach(function(inp) {
+    inp.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') inp.parentElement.querySelector('.ai-prompt-btn').click();
+    });
+  });
+</script>
+<footer>
+  Stravastats &mdash; datos de <a href="https://strava.com" target="_blank">Strava</a>
+  &middot; IA por <a href="https://deepmind.google/technologies/gemini/" target="_blank">Gemini</a>
+</footer>
+</body>
+</html>

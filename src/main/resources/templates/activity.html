@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Actividad - Stravastats</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --orange: #FC4C02; --orange-d: #c73a01; --bg: #0d0d0d;
+      --surface: #181818; --surface2: #222; --text: #ffffff;
+      --muted: #a7a7a7; --radius: 12px;
+    }
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-d) 100%);
+      padding: 16px 32px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10; box-shadow: 0 4px 30px rgba(252,76,2,.4);
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    header img.avatar { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); object-fit: cover; }
+    .avatar-ph { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    header h1 { font-size: 1.1rem; font-weight: 800; }
+    .logo { font-size: 1.4rem; font-weight: 900; letter-spacing: -1px; }
+    .logo span { opacity: .7; font-weight: 400; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--orange); text-decoration: none; font-size: .85rem;
+      font-weight: 600; margin-bottom: 24px;
+      background: var(--surface); border-radius: 8px; padding: 8px 14px;
+      transition: background .15s;
+    }
+    .back-btn:hover { background: var(--surface2); }
+    .page { max-width: 960px; margin: 0 auto; padding: 32px 20px 60px; }
+    .act-hero {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-bottom: 28px;
+      border-top: 4px solid var(--orange);
+    }
+    .act-hero-top { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 8px; }
+    .act-hero-emoji { font-size: 2.8rem; }
+    .act-hero-name { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
+    .act-hero-meta { font-size: .82rem; color: var(--muted); margin-top: 6px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      text-align: center;
+      border-top: 3px solid var(--orange);
+    }
+    .stat-box .val { font-size: 1.6rem; font-weight: 800; color: var(--orange); line-height: 1; }
+    .stat-box .lbl { font-size: .68rem; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 1px; }
+    .ai-section {
+      background: linear-gradient(135deg, #1a0f00 0%, #150c00 100%);
+      border: 1px solid var(--orange-d); border-radius: var(--radius);
+      padding: 26px 30px; margin-bottom: 28px; position: relative; overflow: hidden;
+    }
+    .ai-section::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--orange), #ff9e5e, var(--orange));
+      background-size: 200%; animation: shimmer 2.5s linear infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 200% center; } 100% { background-position: -200% center; } }
+    .ai-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .ai-badge { background: var(--orange); color: #fff; font-size: .63rem; font-weight: 800; padding: 3px 9px; border-radius: 20px; letter-spacing: 1px; text-transform: uppercase; }
+    .ai-title { font-size: .82rem; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: 1.5px; }
+    .ai-body { font-size: .9rem; line-height: 1.8; color: #ddd; }
+    .ai-body strong { color: #fff; }
+    .ai-prompt-form { margin-top: 20px; border-top: 1px solid rgba(252,76,2,.25); padding-top: 18px; }
+    .ai-prompt-label { font-size: .72rem; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 8px; display: block; }
+    .ai-prompt-row { display: flex; gap: 8px; }
+    .ai-prompt-input {
+      flex: 1; background: rgba(0,0,0,.4); border: 1px solid rgba(252,76,2,.4);
+      border-radius: 8px; color: var(--text); font-size: .88rem; padding: 10px 14px;
+      outline: none; font-family: inherit;
+      transition: border-color .15s;
+    }
+    .ai-prompt-input:focus { border-color: var(--orange); }
+    .ai-prompt-input::placeholder { color: #666; }
+    .ai-prompt-btn {
+      background: var(--orange); color: #fff; border: none; border-radius: 8px;
+      padding: 10px 18px; font-size: .85rem; font-weight: 700; cursor: pointer;
+      white-space: nowrap; transition: background .15s; font-family: inherit;
+    }
+    .ai-prompt-btn:hover { background: var(--orange-d); }
+    .ai-prompt-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .ai-prompt-response { margin-top: 14px; font-size: .88rem; line-height: 1.8; color: #ddd; display: none; }
+    .ai-prompt-response strong { color: #fff; }
+    .ai-prompt-spinner { display: none; font-size: .82rem; color: var(--muted); margin-top: 12px; }
+    .section-title {
+      font-size: .68rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--orange); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: var(--surface2); margin-left: 8px; }
+    .splits-table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+    .splits-table th {
+      text-align: left; padding: 8px 12px; font-size: .65rem; text-transform: uppercase;
+      letter-spacing: 1.5px; color: var(--muted); border-bottom: 1px solid var(--surface2);
+    }
+    .splits-table td { padding: 10px 12px; border-bottom: 1px solid #1e1e1e; }
+    .splits-table tr:hover td { background: var(--surface2); }
+    .split-bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .split-bar { height: 6px; border-radius: 3px; background: var(--orange); min-width: 4px; }
+    .pace-val { font-weight: 600; color: var(--orange); }
+    footer { text-align: center; padding: 20px; color: #444; font-size: .75rem; }
+    footer a { color: var(--orange); text-decoration: none; }
+    @media (max-width: 600px) { .act-hero { padding: 20px; } header { padding: 14px 16px; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <img class="avatar" th:if="${avatarUrl != ''}" th:src="${avatarUrl}" alt="avatar"/>
+    <div class="avatar-ph" th:unless="${avatarUrl != ''}">&#127939;</div>
+    <div>
+      <h1 th:text="${userName}">Atleta</h1>
+    </div>
+  </div>
+  <div class="logo">Strava<span>stats</span></div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <a href="/chat" style="color:#fff;font-size:.82rem;font-weight:700;background:rgba(0,0,0,.25);padding:8px 14px;border-radius:8px;text-decoration:none;">&#129302; Chat IA</a>
+    <a href="/profile" style="color:#fff;font-size:.82rem;font-weight:700;background:rgba(0,0,0,.25);padding:8px 14px;border-radius:8px;text-decoration:none;">&#9881;&#65039; Mi Perfil</a>
+    <form method="post" action="/logout" style="margin:0;">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <button type="submit" style="color:#fff;font-size:.82rem;font-weight:700;background:rgba(0,0,0,.35);padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;">&#128275; Salir</button>
+    </form>
+  </div>
+</header>
+<div class="page">
+  <a href="/" class="back-btn">&#8592; Volver al dashboard</a>
+  <!-- Hero actividad -->
+  <div class="act-hero">
+    <div class="act-hero-top">
+      <div class="act-hero-emoji" th:text="${sportEmoji}">&#127939;</div>
+      <div>
+        <div class="act-hero-name" th:text="${activity.path('name').asText('Actividad')}">Nombre</div>
+        <div class="act-hero-meta">
+          <span th:text="${activity.path('sport_type').asText(activity.path('type').asText(''))}">Sport</span>
+          &nbsp;&middot;&nbsp;
+          <span th:text="${dateStr}">Fecha</span>
+          <span th:if="${activity.path('kudos_count').asInt(0) > 0}">
+            &nbsp;&middot;&nbsp; &#128077; <span th:text="${kudos}">0</span> kudos
+          </span>
+        </div>
+      </div>
+    </div>
+    <div th:if="${!activity.path('description').asText('').isEmpty()}"
+         style="font-size:.85rem; color:var(--muted); margin-top:10px; font-style:italic;"
+         th:text="${activity.path('description').asText('')}">
+    </div>
+  </div>
+  <!-- Stats principales -->
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="val" th:text="${distanceKm} + ' km'">0 km</div>
+      <div class="lbl">Distancia</div>
+    </div>
+    <div class="stat-box">
+      <div class="val" th:text="${movingTimeFmt}">0:00</div>
+      <div class="lbl">Tiempo movimiento</div>
+    </div>
+    <div class="stat-box">
+      <div class="val" th:text="${elapsedTimeFmt}">0:00</div>
+      <div class="lbl">Tiempo total</div>
+    </div>
+    <div class="stat-box" th:if="${paceFmt != '-'}">
+      <div class="val" th:text="${paceFmt}">-</div>
+      <div class="lbl">Ritmo medio</div>
+    </div>
+    <div class="stat-box">
+      <div class="val" th:text="${avgSpeedKmh} + ' km/h'">0</div>
+      <div class="lbl">Velocidad media</div>
+    </div>
+    <div class="stat-box">
+      <div class="val" th:text="${maxSpeedKmh} + ' km/h'">0</div>
+      <div class="lbl">Velocidad max</div>
+    </div>
+    <div class="stat-box">
+      <div class="val" th:text="${elevationFmt} + ' m'">0 m</div>
+      <div class="lbl">Desnivel +</div>
+    </div>
+    <div class="stat-box" th:if="${avgHr != '-'}">
+      <div class="val" th:text="${avgHr}">-</div>
+      <div class="lbl">FC media (ppm)</div>
+    </div>
+    <div class="stat-box" th:if="${maxHr != '-'}">
+      <div class="val" th:text="${maxHr}">-</div>
+      <div class="lbl">FC max (ppm)</div>
+    </div>
+    <div class="stat-box" th:if="${calories != '-'}">
+      <div class="val" th:text="${calories} + ' kcal'">-</div>
+      <div class="lbl">Calorias</div>
+    </div>
+    <div class="stat-box" th:if="${sufferScore != '-'}">
+      <div class="val" th:text="${sufferScore}">-</div>
+      <div class="lbl">Suffer score</div>
+    </div>
+    <div class="stat-box" th:if="${avgWatts != '-'}">
+      <div class="val" th:text="${avgWatts} + ' W'">-</div>
+      <div class="lbl">Potencia media</div>
+    </div>
+  </div>
+  <!-- Analisis IA -->
+  <div class="ai-section">
+    <div class="ai-header">
+      <span class="ai-badge">&#10024; IA</span>
+      <span class="ai-title">Analisis Gemini de esta actividad</span>
+    </div>
+    <div class="ai-body" th:utext="${aiAnalysis}">Cargando analisis...</div>
+    <!-- Prompt personalizado -->
+    <div class="ai-prompt-form">
+      <span class="ai-prompt-label">&#128172; Pregunta a Gemini sobre esta actividad</span>
+      <div class="ai-prompt-row">
+        <input type="text" id="actPromptInput" class="ai-prompt-input"
+               placeholder="Ej: &#191;En que zona de frecuencia cardiaca estuve mas tiempo?" maxlength="300"/>
+        <button class="ai-prompt-btn" id="actPromptBtn" onclick="askActivityPrompt()">Preguntar</button>
+      </div>
+      <div class="ai-prompt-spinner" id="actPromptSpinner">&#8987; Gemini esta pensando...</div>
+      <div class="ai-prompt-response" id="actPromptResponse"></div>
+    </div>
+  </div>
+  <!-- Splits -->
+  <div th:if="${!splits.isEmpty()}">
+    <div class="section-title">&#128200; Splits por kilometro</div>
+    <div style="background:var(--surface); border-radius:var(--radius); overflow:hidden; margin-bottom:28px;">
+      <table class="splits-table">
+        <thead>
+          <tr>
+            <th>KM</th>
+            <th>Ritmo</th>
+            <th>Tiempo</th>
+            <th>FC media</th>
+            <th>Desnivel</th>
+            <th>Ritmo relativo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="split : ${splits}">
+            <td th:text="${split.get('num')}">1</td>
+            <td><span class="pace-val" th:text="${split.get('paceFmt')}">-</span></td>
+            <td th:text="${split.get('timeFmt')}">-</td>
+            <td th:text="${split.get('hrFmt')}">-</td>
+            <td th:text="${split.get('elevFmt')}">-</td>
+            <td>
+              <div class="split-bar-wrap">
+                <div class="split-bar" th:style="'width:' + ${split.get('barPct')} + '%'"></div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script th:inline="javascript">
+  const ACTIVITY_ID = /*[[${activityId}]]*/ '';
+
+  function getCsrfToken() {
+    const match = document.cookie.split(';')
+      .map(c => c.trim())
+      .find(c => c.startsWith('XSRF-TOKEN='));
+    return match ? decodeURIComponent(match.split('=')[1]) : '';
+  }
+
+  function askActivityPrompt() {
+    const input   = document.getElementById('actPromptInput');
+    const btn     = document.getElementById('actPromptBtn');
+    const spinner = document.getElementById('actPromptSpinner');
+    const resp    = document.getElementById('actPromptResponse');
+    const prompt  = input.value.trim();
+    if (!prompt) { input.focus(); return; }
+
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    resp.style.display = 'none';
+    resp.innerHTML = '';
+
+    const formData = new FormData();
+    formData.append('prompt', prompt);
+
+    fetch('/activity/' + ACTIVITY_ID + '/ask', {
+      method: 'POST',
+      headers: { 'X-XSRF-TOKEN': getCsrfToken() },
+      body: formData
+    })
+    .then(r => r.text())
+    .then(html => {
+      resp.innerHTML = html;
+      resp.style.display = 'block';
+    })
+    .catch(() => {
+      resp.innerHTML = '<em>&#9888;&#65039; Error al contactar con Gemini.</em>';
+      resp.style.display = 'block';
+    })
+    .finally(() => {
+      btn.disabled = false;
+      spinner.style.display = 'none';
+    });
+  }
+
+  document.getElementById('actPromptInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') askActivityPrompt();
+  });
+</script>
+<footer>
+  Stravastats &mdash; datos de <a href="https://strava.com" target="_blank">Strava</a>
+  &middot; IA por <a href="https://deepmind.google/technologies/gemini/" target="_blank">Gemini</a>
+</footer>
+</body>
+</html>
