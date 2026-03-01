@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mi Perfil - Stravastats</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --orange: #FC4C02; --orange-d: #c73a01; --bg: #0d0d0d;
+      --surface: #181818; --surface2: #222; --text: #ffffff;
+      --muted: #a7a7a7; --radius: 12px; --green: #22c55e;
+    }
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-d) 100%);
+      padding: 16px 32px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10; box-shadow: 0 4px 30px rgba(252,76,2,.4);
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    header img.avatar { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); object-fit: cover; }
+    .avatar-ph { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    header h1 { font-size: 1.1rem; font-weight: 800; }
+    .logo { font-size: 1.4rem; font-weight: 900; letter-spacing: -1px; }
+    .logo span { opacity: .7; font-weight: 400; }
+    .page { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--orange); text-decoration: none; font-size: .85rem;
+      font-weight: 600; margin-bottom: 28px;
+      background: var(--surface); border-radius: 8px; padding: 8px 14px;
+      transition: background .15s;
+    }
+    .back-btn:hover { background: var(--surface2); }
+    .page-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; }
+    .page-subtitle { font-size: .88rem; color: var(--muted); margin-bottom: 32px; }
+    .section-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      border-top: 3px solid var(--orange);
+    }
+    .section-card.ai-card {
+      background: linear-gradient(135deg, #1a0f00 0%, #150c00 100%);
+      border: 1px solid var(--orange-d);
+      position: relative; overflow: hidden;
+    }
+    .section-card.ai-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--orange), #ff9e5e, var(--orange));
+      background-size: 200%; animation: shimmer 2.5s linear infinite;
+    }
+    @keyframes shimmer { 0%{background-position:200% center} 100%{background-position:-200% center} }
+    .section-heading {
+      display: flex; align-items: center; gap: 10px;
+      font-size: .72rem; font-weight: 800; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--orange); margin-bottom: 20px;
+    }
+    .section-heading::after { content:''; flex:1; height:1px; background:var(--surface2); margin-left:8px; }
+    .ai-badge { background: var(--orange); color: #fff; font-size: .6rem; font-weight: 800; padding: 2px 8px; border-radius: 20px; letter-spacing: 1px; }
+    .fields-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    input[type=text], input[type=number], select, textarea {
+      background: var(--surface2);
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: .9rem;
+      padding: 10px 14px;
+      outline: none;
+      font-family: inherit;
+      transition: border-color .15s;
+      width: 100%;
+    }
+    textarea { resize: vertical; min-height: 90px; }
+    input:focus, select:focus, textarea:focus { border-color: var(--orange); }
+    input::placeholder, textarea::placeholder { color: #555; }
+    .hint { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+    .btn-save {
+      background: var(--orange); color: #fff; border: none;
+      border-radius: 10px; padding: 14px 36px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      font-family: inherit; transition: background .15s; margin-top: 8px;
+    }
+    .btn-save:hover { background: var(--orange-d); }
+    .saved-banner {
+      background: var(--green); color: #fff;
+      border-radius: 10px; padding: 14px 20px;
+      font-weight: 700; font-size: .9rem;
+      margin-bottom: 24px; display: flex; align-items: center; gap: 10px;
+    }
+    footer { text-align: center; padding: 20px; color: #444; font-size: .75rem; }
+    footer a { color: var(--orange); text-decoration: none; }
+    @media (max-width: 600px) { header { padding: 14px 16px; } .section-card { padding: 18px; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <img class="avatar" th:if="${avatarUrl != ''}" th:src="${avatarUrl}" alt="avatar"/>
+    <div class="avatar-ph" th:unless="${avatarUrl != ''}">&#127939;</div>
+    <div><h1 th:text="${userName}">Atleta</h1></div>
+  </div>
+  <div class="logo">Strava<span>stats</span></div>
+  <form method="post" action="/logout" style="margin:0;">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    <button type="submit" style="color:#fff;font-size:.82rem;font-weight:700;background:rgba(0,0,0,.35);padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;">&#128275; Salir</button>
+  </form>
+</header>
+
+<div class="page">
+  <a href="/" class="back-btn">&#8592; Dashboard</a>
+
+  <div class="page-title">&#9881;&#65039; Mi Perfil</div>
+  <div class="page-subtitle">
+    Estos datos se usan para personalizar todos los análisis de Gemini. Cuanto más completo, mejor.
+  </div>
+
+  <!-- Banner guardado -->
+  <div class="saved-banner" th:if="${saved}">
+    &#10003; Perfil guardado correctamente. Los próximos análisis de Gemini usarán tus datos.
+  </div>
+
+  <form method="post" action="/profile">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+    <!-- Datos físicos -->
+    <div class="section-card">
+      <div class="section-heading">&#128170; Datos físicos</div>
+      <div class="fields-grid">
+        <div class="field">
+          <label for="weightKg">Peso (kg)</label>
+          <input type="number" id="weightKg" name="weightKg" min="30" max="250" step="0.1"
+                 th:value="${profile.weightKg}" placeholder="70.5"/>
+        </div>
+        <div class="field">
+          <label for="heightCm">Altura (cm)</label>
+          <input type="number" id="heightCm" name="heightCm" min="100" max="250"
+                 th:value="${profile.heightCm}" placeholder="175"/>
+        </div>
+        <div class="field">
+          <label for="age">Edad</label>
+          <input type="number" id="age" name="age" min="10" max="100"
+                 th:value="${profile.age}" placeholder="30"/>
+          <span class="hint">Strava no expone la edad, introdúcela aquí.</span>
+        </div>
+        <div class="field">
+          <label for="gender">Género</label>
+          <select id="gender" name="gender">
+            <option value="" th:selected="${profile.gender == null}">— No especificar —</option>
+            <option value="M" th:selected="${profile.gender == 'M'}">Hombre</option>
+            <option value="F" th:selected="${profile.gender == 'F'}">Mujer</option>
+            <option value="X" th:selected="${profile.gender == 'X'}">Otro</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nivel y contexto de entrenamiento -->
+    <div class="section-card">
+      <div class="section-heading">&#127939; Entrenamiento</div>
+      <div class="fields-grid">
+        <div class="field">
+          <label for="trainingLevel">Nivel</label>
+          <select id="trainingLevel" name="trainingLevel">
+            <option value="" th:selected="${profile.trainingLevel == null}">— No especificar —</option>
+            <option value="principiante"  th:selected="${profile.trainingLevel == 'principiante'}">Principiante</option>
+            <option value="intermedio"    th:selected="${profile.trainingLevel == 'intermedio'}">Intermedio</option>
+            <option value="avanzado"      th:selected="${profile.trainingLevel == 'avanzado'}">Avanzado</option>
+            <option value="elite"         th:selected="${profile.trainingLevel == 'elite'}">Elite / Competición</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="weeklyHours">Horas de entreno / semana</label>
+          <input type="text" id="weeklyHours" name="weeklyHours"
+                 th:value="${profile.weeklyHours}" placeholder="Ej: 5-7h"/>
+        </div>
+        <div class="field full">
+          <label for="injuries">Lesiones actuales o historial relevante</label>
+          <input type="text" id="injuries" name="injuries"
+                 th:value="${profile.injuries}" placeholder="Ej: tendinitis aquílea izquierda, sin problemas de rodilla"/>
+          <span class="hint">Gemini lo tendrá en cuenta al darte consejos.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- IA personalizada -->
+    <div class="section-card ai-card">
+      <div class="section-heading">
+        <span class="ai-badge">&#10024; IA</span>
+        Personalización de Gemini
+      </div>
+      <div class="fields-grid">
+        <div class="field full">
+          <label for="mainGoal">&#127919; Objetivo principal</label>
+          <input type="text" id="mainGoal" name="mainGoal"
+                 th:value="${profile.mainGoal}"
+                 placeholder="Ej: quiero poder correr más km sin cansarme tan pronto"/>
+          <span class="hint">Gemini orientará todos sus análisis hacia este objetivo.</span>
+        </div>
+        <div class="field full">
+          <label for="geminiInstructions">&#128172; Instrucciones adicionales para Gemini</label>
+          <textarea id="geminiInstructions" name="geminiInstructions" rows="4"
+                    th:text="${profile.geminiInstructions}"
+                    placeholder="Ej: Soy corredor popular, me preparo para un 10K en primavera. Tengo poco tiempo entre semana. Prefiero que me des consejos prácticos y directos, sin tecnicismos. Si ves que me estoy pasando de carga, avísame."></textarea>
+          <span class="hint">Escribe lo que quieras que Gemini sepa siempre sobre ti. Se incluirá en cada análisis.</span>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-save">&#128190; Guardar perfil</button>
+  </form>
+</div>
+
+<footer>
+  Stravastats &mdash; datos de <a href="https://strava.com" target="_blank">Strava</a>
+  &middot; IA por <a href="https://deepmind.google/technologies/gemini/" target="_blank">Gemini</a>
+</footer>
+</body>
+</html>
+

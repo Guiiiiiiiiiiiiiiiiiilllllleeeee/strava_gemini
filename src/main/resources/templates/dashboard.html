@@ -1,22 +1,23 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Spotistats</title>
+  <title>Stravastats</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
-    /* ── Reset & base ──────────────────────────── */
+    /* â”€â”€ Reset & base â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --green:   #1DB954;
-      --green-d: #158a3e;
-      --bg:      #0d0d0d;
-      --surface: #181818;
-      --surface2:#222;
-      --text:    #ffffff;
-      --muted:   #a7a7a7;
-      --radius:  12px;
+      --orange:   #FC4C02;
+      --orange-d: #c73a01;
+      --orange-l: #ff7043;
+      --bg:       #0d0d0d;
+      --surface:  #181818;
+      --surface2: #222;
+      --text:     #ffffff;
+      --muted:    #a7a7a7;
+      --radius:   12px;
     }
     body {
       font-family: 'Segoe UI', system-ui, sans-serif;
@@ -25,15 +26,15 @@
       min-height: 100vh;
     }
 
-    /* ── Header ────────────────────────────────── */
+    /* â”€â”€ Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     header {
-      background: linear-gradient(135deg, var(--green) 0%, var(--green-d) 100%);
+      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-d) 100%);
       padding: 20px 40px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      box-shadow: 0 4px 30px rgba(29,185,84,.35);
+      box-shadow: 0 4px 30px rgba(252,76,2,.4);
       position: sticky;
       top: 0;
       z-index: 10;
@@ -57,17 +58,17 @@
     .logo { font-size: 1.5rem; font-weight: 900; letter-spacing: -1px; }
     .logo span { opacity: .7; font-weight: 400; }
 
-    /* ── Layout ────────────────────────────────── */
+    /* â”€â”€ Layout â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     .page { max-width: 1200px; margin: 0 auto; padding: 36px 20px 60px; }
 
-    /* ── Section headers ───────────────────────── */
+    /* â”€â”€ Section headers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     .section { margin-bottom: 48px; }
     .section-title {
       font-size: .7rem;
       font-weight: 700;
       letter-spacing: 2px;
       text-transform: uppercase;
-      color: var(--green);
+      color: var(--orange);
       margin-bottom: 18px;
       display: flex;
       align-items: center;
@@ -81,142 +82,7 @@
       margin-left: 8px;
     }
 
-    /* ── Card grid ─────────────────────────────── */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 14px;
-    }
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 12px;
-      cursor: default;
-      transition: transform .18s ease, box-shadow .18s ease, background .18s;
-      position: relative;
-      overflow: hidden;
-    }
-    .card:hover {
-      transform: translateY(-5px);
-      background: var(--surface2);
-      box-shadow: 0 12px 32px rgba(29,185,84,.18);
-    }
-    .card .thumb {
-      width: 100%;
-      aspect-ratio: 1;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      background: #333;
-    }
-    .card .thumb-ph {
-      width: 100%;
-      aspect-ratio: 1;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      background: linear-gradient(135deg,#282828,#404040);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 36px;
-    }
-    .rank {
-      position: absolute;
-      top: 10px; left: 10px;
-      background: var(--green);
-      color: #000;
-      font-size: .68rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 20px;
-    }
-    .card-name {
-      font-size: .88rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .card-sub {
-      font-size: .73rem;
-      color: var(--muted);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-transform: capitalize;
-    }
-
-    /* ── Genre pills ───────────────────────────── */
-    .genres {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-    }
-    .genre-pill {
-      border: 1.5px solid var(--green);
-      color: var(--green);
-      border-radius: 50px;
-      padding: 5px 16px;
-      font-size: .8rem;
-      font-weight: 600;
-      text-transform: capitalize;
-      transition: background .15s;
-      cursor: default;
-    }
-    .genre-pill:hover { background: rgba(29,185,84,.12); }
-
-    /* ── Recent tracks list ────────────────────── */
-    .recent-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .recent-row {
-      background: var(--surface);
-      border-radius: 10px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      transition: background .15s;
-    }
-    .recent-row:hover { background: var(--surface2); }
-    .recent-row .idx {
-      width: 22px;
-      text-align: center;
-      color: var(--muted);
-      font-size: .82rem;
-      flex-shrink: 0;
-    }
-    .recent-row img {
-      width: 46px; height: 46px;
-      border-radius: 6px;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-    .recent-row .info { overflow: hidden; }
-    .recent-row .info .rname {
-      font-size: .9rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .recent-row .info .rsub {
-      font-size: .75rem;
-      color: var(--muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .recent-row .duration {
-      margin-left: auto;
-      font-size: .75rem;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    /* ── Stats bar ─────────────────────────────── */
+    /* â”€â”€ Stats bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     .stats-bar {
       display: flex;
       flex-wrap: wrap;
@@ -228,19 +94,19 @@
       border-radius: var(--radius);
       padding: 24px 20px;
       flex: 1;
-      min-width: 160px;
+      min-width: 140px;
       text-align: center;
-      border-top: 3px solid var(--green);
+      border-top: 3px solid var(--orange);
     }
     .stat-card .stat-num {
-      font-size: 2rem;
+      font-size: 1.9rem;
       font-weight: 800;
-      color: var(--green);
+      color: var(--orange);
       line-height: 1;
       word-break: break-word;
     }
     .stat-card .stat-lbl {
-      font-size: .75rem;
+      font-size: .72rem;
       color: var(--muted);
       margin-top: 8px;
       text-transform: uppercase;
@@ -249,15 +115,69 @@
       line-height: 1.3;
     }
 
-    footer {
-      text-align: center;
-      padding: 20px;
-      color: #444;
-      font-size: .75rem;
+    /* â”€â”€ YTD Cards â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .ytd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
     }
-    footer a { color: var(--green); text-decoration: none; }
+    .ytd-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-left: 4px solid var(--orange);
+      transition: background .15s;
+    }
+    .ytd-card:hover { background: var(--surface2); }
+    .ytd-icon { font-size: 2rem; flex-shrink: 0; }
+    .ytd-info { overflow: hidden; }
+    .ytd-sport { font-size: .7rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 4px; }
+    .ytd-km { font-size: 1.5rem; font-weight: 800; color: var(--orange); }
+    .ytd-sub { font-size: .75rem; color: var(--muted); margin-top: 2px; }
 
-    /* ── Charts ────────────────────────────────── */
+    /* â”€â”€ Activity list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .activity-list { display: flex; flex-direction: column; gap: 10px; }
+    .activity-row {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      transition: background .15s;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    }
+    .activity-row:hover { background: var(--surface2); }
+    .act-emoji { font-size: 1.6rem; text-align: center; }
+    .act-name { font-size: .92rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .act-meta { font-size: .75rem; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .act-stats { text-align: right; flex-shrink: 0; }
+    .act-dist { font-size: 1.1rem; font-weight: 700; color: var(--orange); }
+    .act-pace { font-size: .72rem; color: var(--muted); margin-top: 2px; }
+
+    /* â”€â”€ Sport pills â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .sport-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+    .sport-pill {
+      background: var(--surface);
+      border: 1.5px solid var(--orange);
+      color: var(--orange);
+      border-radius: 50px;
+      padding: 6px 18px;
+      font-size: .82rem;
+      font-weight: 600;
+      transition: background .15s;
+      cursor: default;
+    }
+    .sport-pill:hover { background: rgba(252,76,2,.12); }
+
+    /* â”€â”€ Charts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     .charts-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -275,14 +195,14 @@
       font-weight: 700;
       letter-spacing: 2px;
       text-transform: uppercase;
-      color: var(--green);
+      color: var(--orange);
       margin-bottom: 16px;
     }
 
-    /* ── AI Analysis ───────────────────────────── */
+    /* â”€â”€ AI Analysis â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
     .ai-section {
-      background: linear-gradient(135deg, #0f1f14 0%, #0d1a10 100%);
-      border: 1px solid var(--green-d);
+      background: linear-gradient(135deg, #1a0f00 0%, #150c00 100%);
+      border: 1px solid var(--orange-d);
       border-radius: var(--radius);
       padding: 28px 32px;
       margin-bottom: 48px;
@@ -294,7 +214,7 @@
       position: absolute;
       top: 0; left: 0; right: 0;
       height: 3px;
-      background: linear-gradient(90deg, var(--green), #4af087, var(--green));
+      background: linear-gradient(90deg, var(--orange), #ff9e5e, var(--orange));
       background-size: 200%;
       animation: shimmer 2.5s linear infinite;
     }
@@ -302,15 +222,10 @@
       0%   { background-position: 200% center; }
       100% { background-position: -200% center; }
     }
-    .ai-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
+    .ai-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
     .ai-badge {
-      background: var(--green);
-      color: #000;
+      background: var(--orange);
+      color: #fff;
       font-size: .65rem;
       font-weight: 800;
       padding: 3px 9px;
@@ -318,217 +233,189 @@
       letter-spacing: 1px;
       text-transform: uppercase;
     }
-    .ai-title {
-      font-size: .85rem;
-      font-weight: 700;
-      color: var(--green);
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-    }
-    .ai-body {
-      font-size: .92rem;
-      line-height: 1.75;
-      color: #ddd;
-    }
+    .ai-title { font-size: .85rem; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: 1.5px; }
+    .ai-body { font-size: .92rem; line-height: 1.75; color: #ddd; }
     .ai-body strong { color: #fff; }
+
+    footer { text-align: center; padding: 20px; color: #444; font-size: .75rem; }
+    footer a { color: var(--orange); text-decoration: none; }
+
+    @media (max-width: 600px) {
+      header { padding: 16px 20px; }
+      .activity-row { grid-template-columns: 36px 1fr auto; gap: 10px; }
+    }
   </style>
 </head>
 <body>
 
-<!-- ── Header ── -->
+<!-- â”€â”€ Header â”€â”€ -->
 <header>
   <div class="header-left">
     <img class="avatar" th:if="${avatarUrl != ''}" th:src="${avatarUrl}" alt="avatar"/>
-    <div class="avatar-ph" th:unless="${avatarUrl != ''}">🎧</div>
+    <div class="avatar-ph" th:unless="${avatarUrl != ''}">ðŸƒ</div>
     <div>
-      <h1>Hola, <span th:text="${userName}">Usuario</span></h1>
-      <p>Tu resumen musical del último mes</p>
+      <h1>Hola, <span th:text="${userName}">Atleta</span></h1>
+      <p th:if="${!location.isEmpty()}" th:text="'ðŸ“ ' + ${location}">UbicaciÃ³n</p>
+      <p th:if="${location.isEmpty()}">Tu dashboard deportivo</p>
     </div>
   </div>
-  <div class="logo">Spoti<span>stats</span></div>
+  <div class="logo">Strava<span>stats</span></div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <a href="/calendar" style="color:#fff;font-size:.82rem;font-weight:700;background:rgba(0,0,0,.25);padding:8px 14px;border-radius:8px;text-decoration:none;">&#128197; Calendario</a>
+    <a href="/chat" style="color:#fff;font-size:.82rem;font-weight:700;background:rgba(0,0,0,.25);padding:8px 14px;border-radius:8px;text-decoration:none;">&#129302; Chat IA</a>
+    <a href="/profile" style="color:#fff;font-size:.82rem;font-weight:700;background:rgba(0,0,0,.25);padding:8px 14px;border-radius:8px;text-decoration:none;">&#9881;&#65039; Mi Perfil</a>
+    <form method="post" action="/logout" style="margin:0;">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <button type="submit" style="color:#fff;font-size:.82rem;font-weight:700;background:rgba(0,0,0,.35);padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;">&#128275; Salir</button>
+    </form>
+  </div>
 </header>
 
 <div class="page">
 
-  <!-- ── Stats summary ── -->
-  <div class="stats-bar">
-    <div class="stat-card">
-      <div class="stat-num" th:text="${topArtists.size()}">0</div>
-      <div class="stat-lbl">Artistas top</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" th:text="${topTracks.size()}">0</div>
-      <div class="stat-lbl">Canciones top</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" th:text="${topAlbums.size()}">0</div>
-      <div class="stat-lbl">Álbumes distintos</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" th:text="${topGenres.size()}">0</div>
-      <div class="stat-lbl">Géneros</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" th:text="${recentTracks.size()}">0</div>
-      <div class="stat-lbl">Escuchadas hoy</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" th:text="${avgPopularity} + '%'">0%</div>
-      <div class="stat-lbl">Popularidad media</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" th:text="${avgDuration}">—</div>
-      <div class="stat-lbl">Duración media</div>
+  <!-- â”€â”€ Stats resumen (Ãºltimas 20 actividades) â”€â”€ -->
+  <div class="section">
+    <div class="section-title">ðŸ“Š &nbsp;Resumen â€” Ãºltimas 20 actividades</div>
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-num" th:text="${totalActivities}">0</div>
+        <div class="stat-lbl">Actividades</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" th:text="${totalDistanceKm} + ' km'">0 km</div>
+        <div class="stat-lbl">Distancia total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" th:text="${totalElevation} + ' m'">0 m</div>
+        <div class="stat-lbl">Desnivel acum.</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" th:text="${totalMovingTime}">0</div>
+        <div class="stat-lbl">Tiempo en movimiento</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" th:text="${avgDistanceKm} + ' km'">0 km</div>
+        <div class="stat-lbl">Distancia media</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" th:text="${favSportEmoji} + ' ' + ${favSport}">â€”</div>
+        <div class="stat-lbl">Deporte favorito</div>
+      </div>
     </div>
   </div>
 
-  <!-- ── Análisis IA ── -->
+  <!-- â”€â”€ YTD Stats â”€â”€ -->
+  <div class="section">
+    <div class="section-title">ðŸ“… &nbsp;AÃ±o en curso (YTD)</div>
+    <div class="ytd-grid">
+      <div class="ytd-card">
+        <div class="ytd-icon">ðŸƒ</div>
+        <div class="ytd-info">
+          <div class="ytd-sport">Running</div>
+          <div class="ytd-km" th:text="${ytdRunKm} + ' km'">0 km</div>
+          <div class="ytd-sub" th:text="${ytdRunCount} + ' actividades'">0 actividades</div>
+        </div>
+      </div>
+      <div class="ytd-card">
+        <div class="ytd-icon">ðŸš´</div>
+        <div class="ytd-info">
+          <div class="ytd-sport">Ciclismo</div>
+          <div class="ytd-km" th:text="${ytdRideKm} + ' km'">0 km</div>
+          <div class="ytd-sub" th:text="${ytdRideCount} + ' actividades'">0 actividades</div>
+        </div>
+      </div>
+      <div class="ytd-card">
+        <div class="ytd-icon">ðŸŠ</div>
+        <div class="ytd-info">
+          <div class="ytd-sport">NataciÃ³n</div>
+          <div class="ytd-km" th:text="${ytdSwimKm} + ' km'">0 km</div>
+          <div class="ytd-sub" th:text="${ytdSwimCount} + ' actividades'">0 actividades</div>
+        </div>
+      </div>
+      <div class="ytd-card">
+        <div class="ytd-icon">ðŸ…</div>
+        <div class="ytd-info">
+          <div class="ytd-sport">Running all-time</div>
+          <div class="ytd-km" th:text="${allRunKm} + ' km'">0 km</div>
+          <div class="ytd-sub">Acumulado histÃ³rico</div>
+        </div>
+      </div>
+      <div class="ytd-card">
+        <div class="ytd-icon">ðŸšµ</div>
+        <div class="ytd-info">
+          <div class="ytd-sport">Ciclismo all-time</div>
+          <div class="ytd-km" th:text="${allRideKm} + ' km'">0 km</div>
+          <div class="ytd-sub">Acumulado histÃ³rico</div>
+        </div>
+      </div>
+      <div class="ytd-card">
+        <div class="ytd-icon">ðŸ‘¥</div>
+        <div class="ytd-info">
+          <div class="ytd-sport">Comunidad</div>
+          <div class="ytd-km" th:text="${followers}">0</div>
+          <div class="ytd-sub" th:text="${following} + ' siguiendo'">0 siguiendo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- â”€â”€ AnÃ¡lisis IA â”€â”€ -->
   <div class="ai-section">
     <div class="ai-header">
-      <span class="ai-badge">✨ IA</span>
-      <span class="ai-title">Tu perfil musical según Gemini</span>
+      <span class="ai-badge">âœ¨ IA</span>
+      <span class="ai-title">Tu perfil deportivo segÃºn Gemini</span>
     </div>
-    <div class="ai-body" th:utext="${aiAnalysis}">Cargando análisis...</div>
+    <div class="ai-body" th:utext="${aiAnalysis}">Cargando anÃ¡lisis...</div>
   </div>
 
-  <!-- ── Top Artistas ── -->
+  <!-- â”€â”€ Deportes â”€â”€ -->
+  <div class="section" th:if="${!sportBreakdown.isEmpty()}">
+    <div class="section-title">ðŸ… &nbsp;Deportes practicados</div>
+    <div class="sport-pills">
+      <span class="sport-pill"
+            th:each="s : ${sportBreakdown}"
+            th:text="${s.get('emoji')} + ' ' + ${s.get('sport')} + ' (' + ${s.get('count')} + ')'">
+      </span>
+    </div>
+  </div>
+
+  <!-- â”€â”€ GrÃ¡ficas â”€â”€ -->
   <div class="section">
-    <div class="section-title">🎤 &nbsp;Top Artistas del Mes</div>
-    <div class="grid" th:if="${topArtists.size() > 0}">
-      <div class="card" th:each="a, iter : ${topArtists}">
-        <span class="rank" th:text="'#' + ${iter.count}"></span>
-        <th:block th:with="img0=${a.path('images').get(0)}">
-          <img class="thumb"
-               th:if="${img0 != null}"
-               th:src="${img0.path('url').asText()}"
-               alt=""/>
-          <div class="thumb-ph" th:unless="${img0 != null}">🎤</div>
-        </th:block>
-        <div class="card-name" th:text="${a.path('name').asText()}"></div>
-        <th:block th:with="genre0=${a.path('genres').get(0)}">
-          <div class="card-sub" th:if="${genre0 != null}" th:text="${genre0.asText()}"></div>
-          <div class="card-sub" th:unless="${genre0 != null}" style="opacity:.4">—</div>
-        </th:block>
-      </div>
-    </div>
-    <p style="color:var(--muted)" th:if="${topArtists.size() == 0}">No hay datos todavía. ¡Escucha más música!</p>
-  </div>
-
-  <!-- ── Top Canciones ── -->
-  <div class="section">
-    <div class="section-title">🎵 &nbsp;Top Canciones del Mes</div>
-    <div class="grid" th:if="${topTracks.size() > 0}">
-      <div class="card" th:each="t, iter : ${topTracks}">
-        <span class="rank" th:text="'#' + ${iter.count}"></span>
-        <th:block th:with="img0=${t.path('album').path('images').get(0)}">
-          <img class="thumb"
-               th:if="${img0 != null}"
-               th:src="${img0.path('url').asText()}"
-               alt=""/>
-          <div class="thumb-ph" th:unless="${img0 != null}">🎵</div>
-        </th:block>
-        <div class="card-name" th:text="${t.path('name').asText()}"></div>
-        <div class="card-sub" th:text="${t.path('artists').get(0).path('name').asText()}"></div>
-      </div>
-    </div>
-    <p style="color:var(--muted)" th:if="${topTracks.size() == 0}">No hay datos todavía.</p>
-  </div>
-
-  <!-- ── Álbumes ── -->
-  <div class="section">
-    <div class="section-title">💿 &nbsp;Álbumes más escuchados</div>
-    <div class="grid" th:if="${!topAlbums.isEmpty()}">
-      <div class="card" th:each="a : ${topAlbums}">
-        <th:block th:with="img0=${a.path('images').get(0)}">
-          <img class="thumb"
-               th:if="${img0 != null}"
-               th:src="${img0.path('url').asText()}"
-               alt=""/>
-          <div class="thumb-ph" th:unless="${img0 != null}">💿</div>
-        </th:block>
-        <div class="card-name" th:text="${a.path('name').asText()}"></div>
-        <div class="card-sub" th:text="${a.path('artists').get(0).path('name').asText()}"></div>
-      </div>
-    </div>
-    <p style="color:var(--muted)" th:if="${topAlbums.isEmpty()}">No hay datos todavía.</p>
-  </div>
-
-  <!-- ── Géneros ── -->
-  <div class="section" th:if="${!topGenres.isEmpty()}">
-    <div class="section-title">🎼 &nbsp;Géneros favoritos</div>
-    <div class="genres">
-      <span class="genre-pill" th:each="g : ${topGenres}" th:text="${g.get('name')}"></span>
-    </div>
-  </div>
-
-  <!-- ── Gráficas ── -->
-  <div class="section">
-    <div class="section-title">📊 &nbsp;Estadísticas visuales</div>
+    <div class="section-title">ðŸ“Š &nbsp;EstadÃ­sticas visuales</div>
     <div class="charts-grid">
-
-      <!-- Gráfica géneros -->
       <div class="chart-card">
-        <h3>🎼 Géneros más escuchados</h3>
-        <canvas id="genresChart"></canvas>
+        <h3>ðŸ“ Distancia por actividad (km)</h3>
+        <canvas id="distanceChart"></canvas>
       </div>
-
-      <!-- Gráfica popularidad canciones -->
       <div class="chart-card">
-        <h3>🔥 Popularidad de top canciones</h3>
-        <canvas id="popularityChart"></canvas>
+        <h3>â±ï¸ Ritmo por actividad (min/km)</h3>
+        <canvas id="paceChart"></canvas>
       </div>
-
     </div>
   </div>
 
-  <!-- Datos para Chart.js pasados desde Thymeleaf -->
+  <!-- Datos para Chart.js -->
   <script th:inline="javascript">
     /*<![CDATA[*/
-    const genreLabels  = /*[[${topGenres.![name]}]]*/ [];
-    const genreCounts  = /*[[${topGenres.![count]}]]*/ [];
-    const trackLabels  = /*[[${trackPopularities.![name]}]]*/ [];
-    const trackPops    = /*[[${trackPopularities.![popularity]}]]*/ [];
+    const distLabels = /*[[${distanceData.![name]}]]*/ [];
+    const distValues = /*[[${distanceData.![distance]}]]*/ [];
+    const paceLabels = /*[[${paceData.![name]}]]*/ [];
+    const paceValues = /*[[${paceData.![pace]}]]*/ [];
     /*]]>*/
 
-    const GREEN  = '#1DB954';
-    const GREEN2 = 'rgba(29,185,84,0.15)';
-    const MUTED  = '#a7a7a7';
+    const ORANGE  = '#FC4C02';
+    const ORANGE2 = 'rgba(252,76,2,0.15)';
+    const MUTED   = '#a7a7a7';
 
-    // ── Gráfica de géneros (horizontal bar) ──────────────────────
-    new Chart(document.getElementById('genresChart'), {
+    new Chart(document.getElementById('distanceChart'), {
       type: 'bar',
       data: {
-        labels: genreLabels,
+        labels: distLabels,
         datasets: [{
-          label: 'Artistas',
-          data: genreCounts,
-          backgroundColor: genreLabels.map((_, i) =>
-            `hsl(${140 + i * 18}, 65%, ${45 + i * 3}%)`),
-          borderRadius: 6,
-          borderSkipped: false,
-        }]
-      },
-      options: {
-        indexAxis: 'y',
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { ticks: { color: MUTED, stepSize: 1 }, grid: { color: '#2a2a2a' } },
-          y: { ticks: { color: '#fff', font: { size: 11 } }, grid: { display: false } }
-        }
-      }
-    });
-
-    // ── Gráfica de popularidad (radar) ───────────────────────────
-    new Chart(document.getElementById('popularityChart'), {
-      type: 'bar',
-      data: {
-        labels: trackLabels,
-        datasets: [{
-          label: 'Popularidad',
-          data: trackPops,
-          backgroundColor: trackPops.map(p =>
-            p >= 80 ? GREEN : p >= 60 ? '#4af087' : p >= 40 ? '#a0e0b0' : '#555'),
+          label: 'km',
+          data: distValues,
+          backgroundColor: distValues.map((v, i) =>
+            `hsl(${20 + i * 8}, 90%, ${50 + i * 2}%)`),
           borderRadius: 6,
           borderSkipped: false,
         }]
@@ -538,42 +425,86 @@
         plugins: { legend: { display: false } },
         scales: {
           x: { ticks: { color: '#fff', font: { size: 10 }, maxRotation: 35 }, grid: { display: false } },
-          y: { min: 0, max: 100, ticks: { color: MUTED }, grid: { color: '#2a2a2a' } }
+          y: { ticks: { color: MUTED }, grid: { color: '#2a2a2a' },
+               title: { display: true, text: 'km', color: MUTED } }
         }
       }
     });
+
+    if (paceLabels.length > 0) {
+      new Chart(document.getElementById('paceChart'), {
+        type: 'line',
+        data: {
+          labels: paceLabels,
+          datasets: [{
+            label: 'min/km',
+            data: paceValues,
+            borderColor: ORANGE,
+            backgroundColor: ORANGE2,
+            tension: 0.35,
+            fill: true,
+            pointBackgroundColor: ORANGE,
+            pointRadius: 5,
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#fff', font: { size: 10 }, maxRotation: 35 }, grid: { display: false } },
+            y: {
+              reverse: true,
+              ticks: { color: MUTED },
+              grid: { color: '#2a2a2a' },
+              title: { display: true, text: 'min/km (menor = mÃ¡s rÃ¡pido)', color: MUTED }
+            }
+          }
+        }
+      });
+    } else {
+      document.getElementById('paceChart').parentElement.innerHTML +=
+        '<p style="color:var(--muted);text-align:center;margin-top:20px">No hay datos de ritmo disponibles.</p>';
+    }
   </script>
 
-  <!-- ── Escuchado recientemente ── -->
+  <!-- â”€â”€ Actividades recientes â”€â”€ -->
   <div class="section">
-    <div class="section-title">🕓 &nbsp;Escuchado recientemente</div>
-    <div class="recent-list" th:if="${recentTracks.size() > 0}">
-      <div class="recent-row" th:each="t, iter : ${recentTracks}">
-        <span class="idx" th:text="${iter.count}"></span>
-        <th:block th:with="img0=${t.path('album').path('images').get(0)}">
-          <img th:if="${img0 != null}"
-               th:src="${img0.path('url').asText()}"
-               alt=""/>
-        </th:block>
-        <div class="info">
-          <div class="rname" th:text="${t.path('name').asText()}"></div>
-          <div class="rsub" th:text="${t.path('artists').get(0).path('name').asText()}"></div>
+    <div class="section-title">ðŸ•“ &nbsp;Ãšltimas actividades</div>
+    <div class="activity-list" th:if="${recentActivities.size() > 0}">
+      <a th:each="act : ${recentActivities}"
+         th:href="'/activity/' + ${act.path('id').asText('')}"
+         class="activity-row">
+        <div class="act-emoji" th:text="${act.path('sportEmoji').asText('ðŸ…')}"></div>
+        <div class="act-info">
+          <div class="act-name" th:text="${act.path('name').asText('Actividad')}"></div>
+          <div class="act-meta">
+            <span>â± <span th:text="${act.path('movingTimeFmt').asText('-')}"></span></span>
+            <span>â›° <span th:text="${act.path('elevationFmt').asText('-')}"></span></span>
+            <span th:if="${!act.path('dateShort').asText('').isEmpty()}">
+              ðŸ“… <span th:text="${act.path('dateShort').asText()}"></span>
+            </span>
+          </div>
         </div>
-        <span class="duration"
-              th:if="${!t.path('durationFormatted').asText('').isEmpty()}"
-              th:text="${t.path('durationFormatted').asText()}">
-        </span>
-      </div>
+        <div class="act-stats">
+          <div class="act-dist" th:text="${act.path('distanceKm').asText('0')} + ' km'"></div>
+          <div class="act-pace"
+               th:if="${!act.path('paceFmt').asText('').isEmpty()}"
+               th:text="${act.path('paceFmt').asText()}">
+          </div>
+        </div>
+      </a>
     </div>
-    <p style="color:var(--muted)" th:if="${recentTracks.size() == 0}">No hay historial disponible.</p>
+    <p style="color:var(--muted)" th:if="${recentActivities.size() == 0}">
+      No hay actividades registradas. Â¡Sal a entrenar! ðŸƒ
+    </p>
   </div>
 
 </div>
 
 <footer>
-  Spotistats &mdash; datos proporcionados por <a href="https://spotify.com" target="_blank">Spotify</a>
+  Stravastats &mdash; datos proporcionados por <a href="https://strava.com" target="_blank">Strava</a>
+  &middot; anÃ¡lisis IA por <a href="https://deepmind.google/technologies/gemini/" target="_blank">Gemini</a>
 </footer>
 
 </body>
 </html>
-

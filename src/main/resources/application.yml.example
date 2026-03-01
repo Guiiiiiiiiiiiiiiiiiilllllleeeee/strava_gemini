@@ -1,5 +1,9 @@
 server:
   port: 8081
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
 
 gemini:
   apikey: YOUR_GEMINI_API_KEY
@@ -8,26 +12,34 @@ spring:
   cloud:
     config:
       enabled: false
+  datasource:
+    url: jdbc:h2:file:./data/stravastats;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  h2:
+    console:
+      enabled: false
   security:
     oauth2:
       client:
         registration:
-          spotify:
-            client-id: YOUR_SPOTIFY_CLIENT_ID
-            client-secret: YOUR_SPOTIFY_CLIENT_SECRET
-            scope:
-              - user-read-private
-              - user-read-email
-              - user-top-read
-              - user-read-recently-played
+          strava:
+            client-id: YOUR_STRAVA_CLIENT_ID
+            client-secret: YOUR_STRAVA_CLIENT_SECRET
+            scope: read,activity:read_all,profile:read_all
             authorization-grant-type: authorization_code
-            redirect-uri: "http://127.0.0.1:8081/login/oauth2/code/spotify"
+            redirect-uri: "http://127.0.0.1:8081/login/oauth2/code/strava"
             client-authentication-method: client_secret_post
-            client-name: Spotify
+            client-name: Strava
         provider:
-          spotify:
-            authorization-uri: https://accounts.spotify.com/authorize
-            token-uri: https://accounts.spotify.com/api/token
-            user-info-uri: https://api.spotify.com/v1/me
+          strava:
+            authorization-uri: https://www.strava.com/oauth/authorize
+            token-uri: https://www.strava.com/oauth/token
+            user-info-uri: https://www.strava.com/api/v3/athlete
             user-name-attribute: id
 
